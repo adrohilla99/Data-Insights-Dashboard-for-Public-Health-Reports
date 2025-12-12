@@ -5,7 +5,7 @@ from src.data_processor import DataProcessor
 from src.analyzer import Analyzer
 from src.logger import setup_logger
 
-def create_app():
+def create_app() -> Flask:
     app = Flask(__name__)
     logger = setup_logger("Server")
     
