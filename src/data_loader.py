@@ -16,7 +16,7 @@ class DataLoader(ABC):
 class APIDataLoader(DataLoader):
     """Loads data from a public API."""
     
-    def load_data(self):
+    def load_data(self) -> list:
         self.logger.info(f"Fetching data from API: {self.source}")
         try:
             response = requests.get(self.source)
