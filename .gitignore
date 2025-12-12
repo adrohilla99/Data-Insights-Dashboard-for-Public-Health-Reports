@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+health_data.db
+activity.log
+.env
+venv/
