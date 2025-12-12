@@ -90,11 +90,12 @@ def main():
         else:
             # Metrics
             stats = analyzer.get_summary_stats(df)
-            c1, c2, c3, c4 = st.columns(4)
+            c1, c2, c3, c4, c5 = st.columns(5)
             c1.metric("Total Records", stats.get('total_records', 0))
             c2.metric("Mean Rate", f"{stats.get('mean_rate', 0):.2f}")
             c3.metric("Max Rate", stats.get('max_rate', 0))
-            c4.metric("Countries", stats.get('countries_count', 0))
+            c4.metric("Min Rate", stats.get('min_rate', 0))
+            c5.metric("Countries", stats.get('countries_count', 0))
             
             st.markdown("---")
             
@@ -183,13 +184,30 @@ def main():
                 st.success("Record deleted.")
                 time.sleep(1)
                 st.rerun()
-
         st.markdown("---")
         with st.expander("View Data"):
-            st.dataframe(df, use_container_width=True)
-            if not df.empty:
-                st.download_button("Download CSV", df.to_csv(index=False), "data.csv", "text/csv")
+            # Reorder columns to ensure 'id' is first if it exists
+            if not df.empty and 'id' in df.columns:
+                cols = ['id'] + [c for c in df.columns if c != 'id']
+                df_display = df[cols]
+            else:
+                df_display = df
 
+            st.dataframe(df_display, use_container_width=True, hide_index=True)
+            
+            col_ex1, col_ex2 = st.columns(2)
+            with col_ex1:
+                if not df.empty:
+                    st.download_button("Download Filtered Data (CSV)", df.to_csv(index=False), "data.csv", "text/csv")
+            
+            with col_ex2:
+                if not df.empty:
+                    # Generate summary stats for download
+                    summary_stats = analyzer.get_summary_stats(df)
+                    summary_df = pd.DataFrame([summary_stats])
+                    st.download_button("Download Summary Stats (CSV)", summary_df.to_csv(index=False), "summary_stats.csv", "text/csv")
+
+    # --- Tab 3: About ---
     # --- Tab 3: About ---
     with tab3:
         st.markdown("""
