@@ -5,7 +5,7 @@ from src.visualizer import Visualizer
 
 API_URL = "http://127.0.0.1:5000/api"
 
-def fetch_api_data(endpoint):
+def fetch_api_data(endpoint: str) -> list | dict:
     """Fetch data from API."""
     try:
         response = requests.get(f"{API_URL}{endpoint}")
