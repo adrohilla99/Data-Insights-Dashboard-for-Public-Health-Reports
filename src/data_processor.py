@@ -8,7 +8,7 @@ class DataProcessor:
     def __init__(self):
         self.logger = setup_logger("DataProcessor")
 
-    def get_country_name(self, code):
+    def get_country_name(self, code: str) -> str:
         """Map ISO 3-letter code to full country name."""
         try:
             country = pycountry.countries.get(alpha_3=code)
@@ -16,7 +16,7 @@ class DataProcessor:
         except Exception:
             return code
 
-    def process(self, raw_data):
+    def process(self, raw_data: list) -> pd.DataFrame:
         """
         Cleans and structures the raw data using native Python structures.
         Expected raw_data format: List of dicts from WHO API.
