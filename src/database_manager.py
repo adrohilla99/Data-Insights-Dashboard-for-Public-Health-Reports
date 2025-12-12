@@ -29,7 +29,7 @@ class DatabaseManager:
         except Exception as e:
             self.logger.error(f"DB Init Error: {e}")
 
-    def save_data(self, df):
+    def save_data(self, df: pd.DataFrame) -> None:
         """Save DataFrame to database (Replace existing data but keep schema)."""
         try:
             conn = sqlite3.connect(self.db_name)
@@ -67,7 +67,7 @@ class DatabaseManager:
         except Exception as e:
             self.logger.error(f"DB Save Error: {e}")
 
-    def read_data(self):
+    def read_data(self) -> pd.DataFrame:
         """Read all data from database."""
         try:
             conn = sqlite3.connect(self.db_name)
@@ -78,7 +78,7 @@ class DatabaseManager:
             self.logger.error(f"DB Read Error: {e}")
             return pd.DataFrame()
 
-    def clear_data(self):
+    def clear_data(self) -> bool:
         """Clear all data from the database."""
         try:
             conn = sqlite3.connect(self.db_name)
@@ -96,7 +96,7 @@ class DatabaseManager:
             self.logger.error(f"DB Clear Error: {e}")
             return False
 
-    def add_record(self, record):
+    def add_record(self, record: dict) -> int | None:
         """Add a single record to the database."""
         try:
             conn = sqlite3.connect(self.db_name)
@@ -114,7 +114,7 @@ class DatabaseManager:
             self.logger.error(f"DB Add Error: {e}")
             return None
 
-    def update_record(self, record_id, updates):
+    def update_record(self, record_id: int, updates: dict) -> bool:
         """Update a record by ID."""
         try:
             conn = sqlite3.connect(self.db_name)
@@ -142,7 +142,7 @@ class DatabaseManager:
             self.logger.error(f"DB Update Error: {e}")
             return False
 
-    def delete_record(self, record_id):
+    def delete_record(self, record_id: int) -> bool:
         """Delete a record by ID."""
         try:
             conn = sqlite3.connect(self.db_name)
