@@ -1,6 +1,12 @@
 import streamlit as st
 import requests
 import pandas as pd
+import sys
+import os
+
+# Add project root to path
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
 from src.visualizer import Visualizer
 
 API_URL = "http://127.0.0.1:5000/api"
