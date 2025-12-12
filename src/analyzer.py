@@ -7,9 +7,17 @@ class Analyzer:
     def __init__(self):
         self.logger = setup_logger("Analyzer")
 
+    def _validate_columns(self, df: pd.DataFrame, required: list) -> bool:
+        """Check if required columns exist in DataFrame."""
+        missing = [col for col in required if col not in df.columns]
+        if missing:
+            self.logger.error(f"Missing columns: {missing}")
+            return False
+        return True
+
     def get_summary_stats(self, df: pd.DataFrame) -> dict:
         """Calculate summary statistics."""
-        if df.empty:
+        if df.empty or not self._validate_columns(df, ['rate', 'year', 'country']):
             return {}
         
         try:
@@ -28,7 +36,7 @@ class Analyzer:
 
     def get_top_countries(self, df: pd.DataFrame, n: int = 5) -> pd.DataFrame:
         """Get top n countries by average rate."""
-        if df.empty:
+        if df.empty or not self._validate_columns(df, ['country', 'country_name', 'rate']):
             return pd.DataFrame()
         
         try:
@@ -42,7 +50,7 @@ class Analyzer:
 
     def get_yearly_trends(self, df: pd.DataFrame) -> pd.DataFrame:
         """Calculate average rate per year."""
-        if df.empty:
+        if df.empty or not self._validate_columns(df, ['year', 'rate']):
             return pd.DataFrame()
         
         try:
