@@ -9,9 +9,17 @@ class Visualizer:
     def __init__(self):
         self.logger = setup_logger("Visualizer")
 
+    def _validate_columns(self, df: pd.DataFrame, required: list) -> bool:
+        """Check if required columns exist in DataFrame."""
+        missing = [col for col in required if col not in df.columns]
+        if missing:
+            self.logger.error(f"Missing columns: {missing}")
+            return False
+        return True
+
     def plot_trend(self, df: pd.DataFrame) -> go.Figure | None:
         """Plot line chart for trends over time."""
-        if df.empty:
+        if df.empty or not self._validate_columns(df, ['year', 'rate']):
             return None
         try:
             # Aggregate if multiple entries per year exist to show a single trend line
@@ -28,7 +36,7 @@ class Visualizer:
 
     def plot_top_countries(self, df: pd.DataFrame) -> go.Figure | None:
         """Plot bar chart for top countries."""
-        if df.empty:
+        if df.empty or not self._validate_columns(df, ['rate']):
             return None
         try:
             x_col = 'country_name' if 'country_name' in df.columns else 'country'
@@ -42,7 +50,7 @@ class Visualizer:
 
     def plot_choropleth(self, df: pd.DataFrame) -> go.Figure | None:
         """Plot world map."""
-        if df.empty:
+        if df.empty or not self._validate_columns(df, ['country', 'rate', 'year']):
             return None
         try:
             df = df.sort_values('year')
