@@ -23,3 +23,12 @@ def test_fetch_api_data_exception(mock_get):
     
     data = fetch_api_data('/test')
     assert data == []
+
+@patch('requests.get')
+def test_fetch_metadata(mock_get):
+    mock_get.return_value.status_code = 200
+    mock_get.return_value.json.return_value = {'min_year': 2000, 'max_year': 2020, 'countries': ['A']}
+    
+    from src.app import fetch_metadata
+    data = fetch_metadata()
+    assert data['min_year'] == 2000
