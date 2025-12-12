@@ -107,11 +107,15 @@ def main():
             
             with c2:
                 st.subheader("Global Trend")
-                trend_fig = viz.plot_trend(df)
+                # Aggregate by year for trend line
+                trend_df = analyzer.get_yearly_trends(df)
+                trend_fig = viz.plot_trend(trend_df)
                 if trend_fig: st.plotly_chart(trend_fig, use_container_width=True)
             
             st.subheader("Top Affected Countries")
-            top_fig = viz.plot_top_countries(df)
+            # Get top 15 countries
+            top_df = analyzer.get_top_countries(df, n=15)
+            top_fig = viz.plot_top_countries(top_df)
             if top_fig: st.plotly_chart(top_fig, use_container_width=True)
 
     # --- Tab 2: Data Management ---
