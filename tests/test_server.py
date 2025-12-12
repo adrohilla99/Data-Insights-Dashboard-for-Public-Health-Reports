@@ -37,15 +37,15 @@ def test_get_stats(MockAnalyzer, MockDB, client):
     assert response.status_code == 200
     assert response.json['mean_rate'] == 5.0
 
-@patch('src.server.DataLoader')
+@patch('src.server.APIDataLoader')
 @patch('src.server.DataProcessor')
 @patch('src.server.DatabaseManager')
 def test_update_data(MockDB, MockProcessor, MockLoader, client):
     mock_loader = MockLoader.return_value
-    mock_loader.fetch_data.return_value = [{'fact': 10}]
+    mock_loader.load_data.return_value = [{'fact': 10}]
     
     mock_processor = MockProcessor.return_value
-    mock_processor.process_data.return_value = pd.DataFrame({'a': [1]})
+    mock_processor.process.return_value = pd.DataFrame({'a': [1]})
     
     mock_db = MockDB.return_value
     
@@ -53,6 +53,6 @@ def test_update_data(MockDB, MockProcessor, MockLoader, client):
     assert response.status_code == 200
     assert response.json['status'] == 'success'
     
-    mock_loader.fetch_data.assert_called_once()
-    mock_processor.process_data.assert_called_once()
+    mock_loader.load_data.assert_called_once()
+    mock_processor.process.assert_called_once()
     mock_db.save_data.assert_called_once()

@@ -1,9 +1,11 @@
 from flask import Flask, jsonify
 from src.database_manager import DatabaseManager
-from src.data_loader import DataLoader
+from src.data_loader import APIDataLoader
 from src.data_processor import DataProcessor
 from src.analyzer import Analyzer
 from src.logger import setup_logger
+
+API_URL = "https://ghoapi.azureedge.net/api/WHS3_62"
 
 def create_app() -> Flask:
     app = Flask(__name__)
@@ -34,11 +36,11 @@ def create_app() -> Flask:
     @app.route('/api/update', methods=['POST'])
     def update_data():
         try:
-            loader = DataLoader()
-            raw_data = loader.fetch_data()
+            loader = APIDataLoader(API_URL)
+            raw_data = loader.load_data()
             
             processor = DataProcessor()
-            clean_df = processor.process_data(raw_data)
+            clean_df = processor.process(raw_data)
             
             db = DatabaseManager()
             db.save_data(clean_df)
