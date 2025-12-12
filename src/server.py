@@ -1,0 +1,55 @@
+from flask import Flask, jsonify
+from src.database_manager import DatabaseManager
+from src.data_loader import DataLoader
+from src.data_processor import DataProcessor
+from src.analyzer import Analyzer
+from src.logger import setup_logger
+
+def create_app():
+    app = Flask(__name__)
+    logger = setup_logger("Server")
+    
+    @app.route('/api/data', methods=['GET'])
+    def get_data():
+        try:
+            db = DatabaseManager()
+            df = db.read_data()
+            return jsonify(df.to_dict(orient='records'))
+        except Exception as e:
+            logger.error(f"Error getting data: {e}")
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/stats', methods=['GET'])
+    def get_stats():
+        try:
+            db = DatabaseManager()
+            df = db.read_data()
+            analyzer = Analyzer()
+            stats = analyzer.get_summary_stats(df)
+            return jsonify(stats)
+        except Exception as e:
+            logger.error(f"Error getting stats: {e}")
+            return jsonify({'error': str(e)}), 500
+
+    @app.route('/api/update', methods=['POST'])
+    def update_data():
+        try:
+            loader = DataLoader()
+            raw_data = loader.fetch_data()
+            
+            processor = DataProcessor()
+            clean_df = processor.process_data(raw_data)
+            
+            db = DatabaseManager()
+            db.save_data(clean_df)
+            
+            return jsonify({'status': 'success', 'records': len(clean_df)})
+        except Exception as e:
+            logger.error(f"Error updating data: {e}")
+            return jsonify({'error': str(e)}), 500
+
+    return app
+
+if __name__ == '__main__':
+    app = create_app()
+    app.run(debug=True, port=5000)
